@@ -45,6 +45,7 @@
         "ResourceFormatLoader",
         "ResourceSaver",
         "ResourceFormatSaver",
+        "AudioFrame",
         "AudioStream",
         "AudioStreamPlayback",
         "ProjectSettings",
