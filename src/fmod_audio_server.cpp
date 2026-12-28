@@ -318,8 +318,6 @@ void FmodAudioServer::_physics_process()
             i--;
             continue;
         }
-        FMOD_3D_ATTRIBUTES attributes;
-        Vector3 velocity;
         if (!instances[i].node)
         {
             // The node may only have been moved within the tree.
@@ -334,30 +332,24 @@ void FmodAudioServer::_physics_process()
             i--;
             continue;
         }
-        switch (instances[i].attachment)
+        if (!instances[i].nonRigidbodyVelocity)
         {
-        case Attachment::NODE2D: {
-            FMOD_Studio_EventInstance_Get3DAttributes(instances[i].instance, &attributes);
+            continue;
+        }
+        Vector3 position;
+        if (instances[i].attachment == Attachment::NODE2D)
+        {
             Vector2 pos = instances[i].node2D->get_global_position();
-            velocity = (Vector3(pos.x, pos.y, 0) - instances[i].lastFramePosition) /
-                       instances[i].node2D->get_physics_process_delta_time();
-            attributes.velocity = to_fmod_vector(velocity);
-            instances[i].lastFramePosition = Vector3(pos.x, pos.y, 0);
-            FMOD_Studio_EventInstance_Set3DAttributes(instances[i].instance, &attributes);
-            break;
+            position = Vector3(pos.x, pos.y, 0);
         }
-        case Attachment::NODE3D: {
-            FMOD_Studio_EventInstance_Get3DAttributes(instances[i].instance, &attributes);
-            velocity = (instances[i].node3D->get_global_position() - instances[i].lastFramePosition) /
-                       instances[i].node3D->get_physics_process_delta_time();
-            attributes.velocity = to_fmod_vector(velocity);
-            instances[i].lastFramePosition = instances[i].node3D->get_global_position();
-            FMOD_Studio_EventInstance_Set3DAttributes(instances[i].instance, &attributes);
-            break;
+        else
+        {
+            position = instances[i].node3D->get_global_position();
         }
-        default:
-            break;
-        }
+        // The server thread passes the velocity on together with the position.
+        instances[i].velocity =
+            (position - instances[i].lastFramePosition) / instances[i].node->get_physics_process_delta_time();
+        instances[i].lastFramePosition = position;
     }
     unlock();
 }
@@ -405,10 +397,12 @@ void FmodAudioServer::_thread_func()
             {
             case NODE2D:
                 attributes = to_3d_attributes(instances[i].node2D);
+                attributes.velocity = to_fmod_vector(instances[i].velocity);
                 FMOD_Studio_EventInstance_Set3DAttributes(instances[i].instance, &attributes);
                 break;
             case NODE3D:
                 attributes = to_3d_attributes(instances[i].node3D);
+                attributes.velocity = to_fmod_vector(instances[i].velocity);
                 FMOD_Studio_EventInstance_Set3DAttributes(instances[i].instance, &attributes);
                 break;
             case RIGIDBODY2D:

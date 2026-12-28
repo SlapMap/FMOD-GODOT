@@ -92,6 +92,7 @@ class FmodAudioServer : public Object
         };
         uint64_t node_id = 0;
         Vector3 lastFramePosition;
+        Vector3 velocity;
         bool nonRigidbodyVelocity = false;
     };
 
@@ -287,17 +288,11 @@ inline void FmodAudioServer::_attach_instance(T *p_node, FMOD_STUDIO_EVENTINSTAN
     instances[instance_index].node_id = p_node->get_instance_id();
     instances[instance_index].nonRigidbodyVelocity = false;
     instances[instance_index].attachment = get_attachment_type<T>();
-    if constexpr (std::is_base_of_v<Node2D, T>)
-    {
-        instances[instance_index].lastFramePosition = {p_node->get_position().x, p_node->get_position().y, 0};
-    }
-    else if constexpr (std::is_base_of_v<Node3D, T>)
-    {
-        instances[instance_index].lastFramePosition = p_node->get_position();
-    }
-    FMOD_3D_ATTRIBUTES attributes = to_3d_attributes(p_node);
-    FMOD_Studio_EventInstance_Set3DAttributes(instances[instance_index].instance, &attributes);
     instances[instance_index].instance = p_event;
+    FMOD_3D_ATTRIBUTES attributes = to_3d_attributes(p_node);
+    FMOD_Studio_EventInstance_Set3DAttributes(p_event, &attributes);
+    instances[instance_index].lastFramePosition = to_godot_vector(attributes.position);
+    instances[instance_index].velocity = Vector3();
     unlock();
 }
 
@@ -323,17 +318,11 @@ inline void FmodAudioServer::_attach_instance(T *p_node, FMOD_STUDIO_EVENTINSTAN
     instances[instance_index].node_id = p_node->get_instance_id();
     instances[instance_index].nonRigidbodyVelocity = p_non_rigid_body_velocity;
     instances[instance_index].attachment = get_attachment_type<T>();
-    if constexpr (std::is_base_of_v<Node2D, T>)
-    {
-        instances[instance_index].lastFramePosition = {p_node->get_position().x, p_node->get_position().y, 0};
-    }
-    else if constexpr (std::is_base_of_v<Node3D, T>)
-    {
-        instances[instance_index].lastFramePosition = p_node->get_position();
-    }
-    FMOD_3D_ATTRIBUTES attributes = to_3d_attributes(p_node);
-    FMOD_Studio_EventInstance_Set3DAttributes(instances[instance_index].instance, &attributes);
     instances[instance_index].instance = p_event;
+    FMOD_3D_ATTRIBUTES attributes = to_3d_attributes(p_node);
+    FMOD_Studio_EventInstance_Set3DAttributes(p_event, &attributes);
+    instances[instance_index].lastFramePosition = to_godot_vector(attributes.position);
+    instances[instance_index].velocity = Vector3();
     unlock();
 }
 } // namespace FmodGodot
