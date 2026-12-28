@@ -61,7 +61,7 @@ jobs:
       # Setup Fmod dependencies
       - name: Setup FMOD
         run: |
-          python3 fmod_installer.py -t ${{ matrix.target.platform }} --username ${{ secrets.FMOD_USERNAME }} --password ${{ secrets.FMOD_PASSWORD }} setup 2.04.00
+          python3 fmod_installer.py -t ${{ matrix.target.platform }} --username ${{ secrets.FMOD_USERNAME }} --password ${{ secrets.FMOD_PASSWORD }} setup 2.04.01
 
       # Build GDExtension (with caches)
 

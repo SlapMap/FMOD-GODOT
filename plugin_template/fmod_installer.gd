@@ -265,6 +265,17 @@ func install_cs() -> void:
 	show_login()
 
 
+# True only for the "#if ...UNITY..." line that guards the dll name constant.
+# Other UNITY blocks in the wrappers have to be left alone.
+func is_unity_dll_block(line: String, src: FileAccess) -> bool:
+	if not (line.strip_edges().begins_with("#if") and "UNITY" in line):
+		return false
+	var position := src.get_position()
+	var next_line := src.get_line()
+	src.seek(position)
+	return "const string dll" in next_line
+
+
 func copy_cs_file(src_path: String, dst_path: String, so_number: int) -> void:
 	match src_path.get_file():
 		"fmod.cs":
@@ -278,7 +289,7 @@ func copy_cs_file(src_path: String, dst_path: String, so_number: int) -> void:
 			var line: String = ""
 			while src.get_position() < src.get_length():
 				line = src.get_line()
-				if "UNITY" in line:
+				if is_unity_dll_block(line, src):
 					dst.store_line(fmod_version_snippet % so_number)
 
 					while not "}" in line:
@@ -295,7 +306,7 @@ func copy_cs_file(src_path: String, dst_path: String, so_number: int) -> void:
 			var line: String = ""
 			while src.get_position() < src.get_length():
 				line = src.get_line()
-				if "UNITY" in line:
+				if is_unity_dll_block(line, src):
 					dst.store_line(fmod_studio_version_snippet % so_number)
 					while not "}" in line:
 						line = src.get_line()
