@@ -90,6 +90,7 @@ class FmodAudioServer : public Object
             RigidBody2D *rigidBody2D;
             RigidBody3D *rigidBody3D;
         };
+        uint64_t node_id = 0;
         Vector3 lastFramePosition;
         bool nonRigidbodyVelocity = false;
     };
@@ -204,6 +205,8 @@ class FmodAudioServer : public Object
     LocalVector<AttachedInstance> instances;
     void _thread_func();
     int _find_instance(FMOD_STUDIO_EVENTINSTANCE *p_event);
+    Node *_track_node(Node *p_node);
+    void _on_attached_node_exited();
 
     bool thread_exited;
     mutable bool exit_thread = false;
@@ -280,7 +283,8 @@ inline void FmodAudioServer::_attach_instance(T *p_node, FMOD_STUDIO_EVENTINSTAN
         instance_index = instances.size();
         instances.push_back(instance);
     }
-    instances[instance_index].node = p_node;
+    instances[instance_index].node = _track_node(p_node);
+    instances[instance_index].node_id = p_node->get_instance_id();
     instances[instance_index].nonRigidbodyVelocity = false;
     instances[instance_index].attachment = get_attachment_type<T>();
     if constexpr (std::is_base_of_v<Node2D, T>)
@@ -315,7 +319,8 @@ inline void FmodAudioServer::_attach_instance(T *p_node, FMOD_STUDIO_EVENTINSTAN
         instance_index = instances.size();
         instances.push_back(instance);
     }
-    instances[instance_index].node = p_node;
+    instances[instance_index].node = _track_node(p_node);
+    instances[instance_index].node_id = p_node->get_instance_id();
     instances[instance_index].nonRigidbodyVelocity = p_non_rigid_body_velocity;
     instances[instance_index].attachment = get_attachment_type<T>();
     if constexpr (std::is_base_of_v<Node2D, T>)

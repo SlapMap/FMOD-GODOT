@@ -320,7 +320,12 @@ void FmodAudioServer::_physics_process()
         }
         FMOD_3D_ATTRIBUTES attributes;
         Vector3 velocity;
-        if (!instances[i].node->is_inside_tree())
+        if (!instances[i].node)
+        {
+            // The node may only have been moved within the tree.
+            instances[i].node = _track_node(Object::cast_to<Node>(ObjectDB::get_instance(instances[i].node_id)));
+        }
+        if (!instances[i].node || !instances[i].node->is_inside_tree())
         {
             FMOD_Studio_EventInstance_Stop(instances[i].instance, FMOD_STUDIO_STOP_IMMEDIATE);
             FMOD_Studio_EventInstance_Release(instances[i].instance);
@@ -382,13 +387,18 @@ void FmodAudioServer::_thread_func()
                 i--;
                 continue;
             }
-            if (!instances[i].node->is_inside_tree())
+            if (!instances[i].node && !UtilityFunctions::is_instance_id_valid(instances[i].node_id))
             {
                 FMOD_Studio_EventInstance_Stop(instances[i].instance, FMOD_STUDIO_STOP_IMMEDIATE);
                 FMOD_Studio_EventInstance_Release(instances[i].instance);
                 instances[i] = instances[instances.size() - 1];
                 instances.remove_at(instances.size() - 1);
                 i--;
+                continue;
+            }
+            if (!instances[i].node || !instances[i].node->is_inside_tree())
+            {
+                // Only the main thread can safely look the node up again, see _physics_process.
                 continue;
             }
             switch (instances[i].attachment)
@@ -442,6 +452,41 @@ int FmodAudioServer::_find_instance(FMOD_STUDIO_EVENTINSTANCE *p_event)
         }
     }
     return -1;
+}
+
+/**
+ * @brief Makes sure the node's pointer is dropped before the node can be freed.
+ *
+ * @param p_node
+ * @return p_node, or nullptr if it cannot be tracked and must not be stored
+ */
+Node *FmodAudioServer::_track_node(Node *p_node)
+{
+    if (!p_node || !p_node->is_inside_tree())
+    {
+        return nullptr;
+    }
+    Callable callback = callable_mp(this, &FmodAudioServer::_on_attached_node_exited);
+    if (!p_node->is_connected("tree_exited", callback) &&
+        p_node->connect("tree_exited", callback, Object::CONNECT_ONE_SHOT) != OK)
+    {
+        return nullptr;
+    }
+    return p_node;
+}
+
+/// Runs on the main thread before the node is freed, so the server thread never sees a dangling pointer.
+void FmodAudioServer::_on_attached_node_exited()
+{
+    lock();
+    for (AttachedInstance &attached : instances)
+    {
+        if (attached.node && !attached.node->is_inside_tree())
+        {
+            attached.node = nullptr;
+        }
+    }
+    unlock();
 }
 
 void FmodAudioServer::unlock()
@@ -791,7 +836,6 @@ void FmodAudioServer::detach_instance(FMOD_STUDIO_EVENTINSTANCE *p_instance)
     {
         instances[i] = instances[instances.size() - 1];
         instances.remove_at(instances.size() - 1);
-        return;
     }
     unlock();
 }
