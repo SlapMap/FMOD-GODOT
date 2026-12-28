@@ -735,8 +735,29 @@ FMOD_STUDIO_EVENTINSTANCE *FmodAudioServer::create_instance(const Vector4i &p_gu
     return event;
 }
 
+/// Snapshots stay applied until they are stopped, which is impossible once play_one_shot has dropped the instance.
+bool FmodAudioServer::_can_play_one_shot(const Vector4i &p_guid) const
+{
+    FMOD_GUID guid = cast_to_fmod_guid(p_guid);
+    FMOD_STUDIO_EVENTDESCRIPTION *description = nullptr;
+    FMOD_BOOL snapshot = false;
+    if (FMOD_Studio_System_GetEventByID(studio_system, &guid, &description) == FMOD_OK)
+    {
+        FMOD_Studio_EventDescription_IsSnapshot(description, &snapshot);
+    }
+    ERR_FAIL_COND_V_MSG(snapshot, false,
+                        vformat("Cannot play snapshot %s as a one shot because nothing could stop it. Use an "
+                                "FmodEventEmitter or create_instance() instead.",
+                                fmod_guid_to_string(p_guid)));
+    return true;
+}
+
 void FmodAudioServer::play_one_shot(const Vector4i &p_guid, const Vector3 &p_position)
 {
+    if (!_can_play_one_shot(p_guid))
+    {
+        return;
+    }
     FMOD_STUDIO_EVENTINSTANCE *event = create_instance(p_guid);
     FMOD_3D_ATTRIBUTES attr;
     attr.forward = {0, 0, -1};

@@ -42,8 +42,9 @@ void FmodObjectTree::_bind_methods()
     BIND_BITFIELD_FLAG(FMOD_DISPLAY_EVENTS);
     BIND_BITFIELD_FLAG(FMOD_DISPLAY_VCAS);
     BIND_BITFIELD_FLAG(FMOD_DISPLAY_GLOBAL_PARAMETERS);
+    BIND_BITFIELD_FLAG(FMOD_DISPLAY_SNAPSHOTS);
     BIND_PROPERTY_WITH_HINT(display_flags, Variant::Type::INT, PROPERTY_HINT_FLAGS,
-                            "BANKS:1,EVENTS:2,VCAS:4,GLOBAL_PARAMETERS:8")
+                            "BANKS:1,EVENTS:2,VCAS:4,GLOBAL_PARAMETERS:8,SNAPSHOTS:16")
     ADD_SIGNAL(MethodInfo("fmod_object_activated", PropertyInfo(Variant::STRING, "fmod_object_path")));
     ADD_SIGNAL(MethodInfo("fmod_object_selected", PropertyInfo(Variant::STRING, "fmod_object_path")));
 }
@@ -76,11 +77,12 @@ void recurOverEvents(TreeItem *p_root, const FmodEditorIndex *p_cache, const Pac
         }
     }
 }
-void initRecur(TreeItem *p_root, const FmodEditorIndex *p_cache, const String &p_current_path)
+void initRecur(TreeItem *p_root, const FmodEditorIndex *p_cache, const String &p_current_path,
+               const String &p_icon = "Folder")
 {
     TreeItem *item = p_root->create_child(-1);
     item->set_text(0, p_current_path);
-    item->set_icon(0, EditorInterface::get_singleton()->get_editor_theme()->get_icon("Folder", "EditorIcons"));
+    item->set_icon(0, EditorInterface::get_singleton()->get_editor_theme()->get_icon(p_icon, "EditorIcons"));
     auto event_contents = p_cache->get_contents(p_current_path);
     for (const String &str : event_contents)
     {
@@ -117,6 +119,10 @@ void FmodObjectTree::LoadEvents()
     if (display_flags & FMOD_DISPLAY_EVENTS)
     {
         initRecur(get_root(), cache, "event:");
+    }
+    if (display_flags & FMOD_DISPLAY_SNAPSHOTS)
+    {
+        initRecur(get_root(), cache, "snapshot:", "FmodSnapshot");
     }
     if (display_flags & FMOD_DISPLAY_BANKS)
     {
@@ -164,6 +170,10 @@ Variant FmodObjectTree::_get_drag_data(const Vector2 &p_vec2)
         if (get_item_path(item).begins_with("event:/"))
         {
             text->set_texture(get_theme_icon("FmodEvent", "EditorIcons"));
+        }
+        else if (get_item_path(item).begins_with("snapshot:/"))
+        {
+            text->set_texture(get_theme_icon("FmodSnapshot", "EditorIcons"));
         }
         else if (get_item_path(item).begins_with("bank:/"))
         {

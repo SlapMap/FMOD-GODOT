@@ -152,10 +152,22 @@ namespace FmodGodot
         [DllImport(Version.dll)]
         private static extern void set_listener_3d_location(int listenerIndex, IntPtr p_node, IntPtr attenuationObject = 0);
 
+        /// <summary>Snapshots stay applied until they are stopped, which is impossible once a one shot has dropped the instance.</summary>
+        private static bool RefuseSnapshot(FMOD.Studio.EventDescription description)
+        {
+            if (description.isSnapshot(out bool snapshot) != RESULT.OK || !snapshot)
+                return false;
+            description.getPath(out string path);
+            GD.PushError($"Cannot play snapshot {path} as a one shot because nothing could stop it. Use an FmodEventEmitter or create an instance instead.");
+            return true;
+        }
+
         public static void PlayOneShotWithParam(string path, float value, string paramName, Vector3 position = default)
         {
 
             Studio.getEvent(path, out var _event).ToString();
+            if (RefuseSnapshot(_event))
+                return;
             _event.createInstance(out var instance).ToString();
             instance.set3DAttributes(new ATTRIBUTES_3D()
             {
@@ -172,6 +184,8 @@ namespace FmodGodot
         {
 
             Studio.getEventByID(guid, out var _event).ToString();
+            if (RefuseSnapshot(_event))
+                return;
             _event.createInstance(out var instance).ToString();
             instance.set3DAttributes(new ATTRIBUTES_3D()
             {

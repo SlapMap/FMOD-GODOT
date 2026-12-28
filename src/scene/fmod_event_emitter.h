@@ -55,6 +55,7 @@ template <class Derived, class NodeType, class RigidBody> class FmodEventEmitter
     void refresh_parameters();
     void set_parameters();
     bool validate_event_description();
+    bool has_snapshot_instance() const;
     bool _set(const StringName &p_name, const Variant &p_property);
     bool _get(const StringName &p_name, Variant &r_property) const;
 
@@ -158,6 +159,7 @@ void FmodEventEmitter<Derived, NodeType, RigidBody>::_notification(int p_what)
         {
             FMOD_Studio_EventInstance_Stop(event_instance, FMOD_STUDIO_STOP_IMMEDIATE);
             FMOD_Studio_EventInstance_Release(event_instance);
+            event_instance = nullptr;
         }
         break;
     case godot::Node::NOTIFICATION_UNPARENTED:
@@ -360,6 +362,19 @@ bool FmodEventEmitter<Derived, NodeType, RigidBody>::validate_event_description(
     }
 }
 
+template <class Derived, class NodeType, class RigidBody>
+bool FmodEventEmitter<Derived, NodeType, RigidBody>::has_snapshot_instance() const
+{
+    FMOD_STUDIO_EVENTDESCRIPTION *instance_description = nullptr;
+    FMOD_BOOL snapshot = false;
+    if (FMOD_Studio_EventInstance_IsValid(event_instance) &&
+        FMOD_Studio_EventInstance_GetDescription(event_instance, &instance_description) == FMOD_OK)
+    {
+        FMOD_Studio_EventDescription_IsSnapshot(instance_description, &snapshot);
+    }
+    return snapshot;
+}
+
 template <class Derived, class NodeType, class RigidBody> void FmodEventEmitter<Derived, NodeType, RigidBody>::start()
 {
     if (triggered && this->is_trigger_once())
@@ -370,7 +385,24 @@ template <class Derived, class NodeType, class RigidBody> void FmodEventEmitter<
     {
         return;
     }
-    if (FMOD_Studio_EventInstance_IsValid(event_instance) && this->is_one_shot())
+    FMOD_BOOL snapshot = false;
+    FMOD_Studio_EventDescription_IsSnapshot(description, &snapshot);
+    bool reuse_instance = !this->is_one_shot() && !snapshot;
+    // Snapshots stay applied until they are stopped, so one_shot does not apply to them: another instance would leave
+    // the previous one applied with nothing able to stop it.
+    if (has_snapshot_instance())
+    {
+        FMOD_STUDIO_PLAYBACK_STATE state = FMOD_STUDIO_PLAYBACK_STOPPED;
+        FMOD_Studio_EventInstance_GetPlaybackState(event_instance, &state);
+        if (state != FMOD_STUDIO_PLAYBACK_STOPPED && state != FMOD_STUDIO_PLAYBACK_STOPPING)
+        {
+            // Already applied. Restarting it would make the mix jump.
+            return;
+        }
+        // A new instance would compete with the one fading out and make the mix jump once that ends.
+        reuse_instance = state == FMOD_STUDIO_PLAYBACK_STOPPING;
+    }
+    if (FMOD_Studio_EventInstance_IsValid(event_instance) && !reuse_instance)
     {
         FMOD_Studio_EventInstance_Release(event_instance);
         event_instance = nullptr;
@@ -431,7 +463,12 @@ template <class Derived, class NodeType, class RigidBody> void FmodEventEmitter<
     {
         FMOD_Studio_EventInstance_Stop(event_instance, FMOD_STUDIO_STOP_IMMEDIATE);
     }
-    FMOD_Studio_EventInstance_Release(event_instance);
+    // A snapshot is kept so start() can restart it during the fade-out. It is released by the next start() after that,
+    // by changing the event or by leaving the tree.
+    if (!has_snapshot_instance())
+    {
+        FMOD_Studio_EventInstance_Release(event_instance);
+    }
 }
 
 template <class Derived, class NodeType, class RigidBody>
@@ -448,7 +485,13 @@ void FmodEventEmitter<Derived, NodeType, RigidBody>::set_event(Vector4i p_event)
         return;
     }
     event_guid = p_event;
-    if (FMOD_Studio_EventInstance_IsValid(event_instance))
+    if (has_snapshot_instance())
+    {
+        stop();
+        FMOD_Studio_EventInstance_Release(event_instance);
+        event_instance = nullptr;
+    }
+    else if (FMOD_Studio_EventInstance_IsValid(event_instance))
     {
         FMOD_Studio_EventInstance_Release(event_instance);
     }
@@ -646,7 +689,7 @@ template <class Derived, class NodeType, class RigidBody>
 void FmodEventEmitter<Derived, NodeType, RigidBody>::_bind_methods()
 {
     typedef typename Derived::self_type self_type;
-    BIND_PROPERTY_WITH_HINT(event, Variant::VECTOR4I, PROPERTY_HINT_NONE, "FmodEvent");
+    BIND_PROPERTY_WITH_HINT(event, Variant::VECTOR4I, PROPERTY_HINT_NONE, "FmodEventOrSnapshot");
     BIND_PROPERTY_WITH_HINT(volume, Variant::FLOAT, godot::PROPERTY_HINT_RANGE, "0,1,0.01,or_greater")
     BIND_BOOL_PROPERTY(one_shot)
     BIND_BOOL_PROPERTY(trigger_once);

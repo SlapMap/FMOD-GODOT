@@ -53,6 +53,7 @@
 			<param index="0" name="guid" type="Vector4i" />
 			<description>
 				Creates a handle to an FMOD Event Instance.
+				Also works for snapshots. Control the instance with [StudioEventInstance].
 			</description>
 		</method>
 		<method name="create_instance_by_path" qualifiers="const">
@@ -60,6 +61,7 @@
 			<param index="0" name="path" type="String" />
 			<description>
 				Creates a handle to an FMOD Event Instance.
+				Also works for snapshots. Control the instance with [StudioEventInstance].
 			</description>
 		</method>
 		<method name="detach_instance">
@@ -168,6 +170,7 @@
 			<param index="1" name="position" type="Vector3" default="Vector3(0, 0, 0)" />
 			<description>
 				Plays sound at [param position]
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="play_one_shot_attached_2d">
@@ -177,6 +180,7 @@
 			<param index="2" name="non_rigid_body_velocity" type="bool" default="false" />
 			<description>
 				Plays sound attached to [param node].
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="play_one_shot_attached_2d_by_path">
@@ -186,6 +190,7 @@
 			<param index="2" name="non_rigid_body_velocity" type="bool" default="false" />
 			<description>
 				Plays sound attached to [param node].
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="play_one_shot_attached_3d">
@@ -195,6 +200,7 @@
 			<param index="2" name="non_rigid_body_velocity" type="bool" default="false" />
 			<description>
 				Plays sound attached to [param node].
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="play_one_shot_attached_3d_by_path">
@@ -204,6 +210,7 @@
 			<param index="2" name="non_rigid_body_velocity" type="bool" default="false" />
 			<description>
 				Plays sound attached to [param node].
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="play_one_shot_attached_rigidbody_2d">
@@ -212,6 +219,7 @@
 			<param index="1" name="rigidbody" type="RigidBody2D" />
 			<description>
 				Plays sound attached to [param rigidbody].
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="play_one_shot_attached_rigidbody_2d_by_path">
@@ -220,6 +228,7 @@
 			<param index="1" name="rigidbody" type="RigidBody2D" />
 			<description>
 				Plays sound attached to [param rigidbody].
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="play_one_shot_attached_rigidbody_3d">
@@ -228,6 +237,7 @@
 			<param index="1" name="rigidbody" type="RigidBody3D" />
 			<description>
 				Plays sound attached to [param rigidbody].
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="play_one_shot_attached_rigidbody_3d_by_path">
@@ -236,6 +246,7 @@
 			<param index="1" name="rigidbody" type="RigidBody3D" />
 			<description>
 				Plays sound attached to [param rigidbody].
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="play_one_shot_by_path">
@@ -246,6 +257,7 @@
 				Plays one shot event at [param position] in world space (from [param guid]). In 2D Z is normally zero
 				                                [b]Note:[/b] In 2D if you want the sound to align with the XY plane Z should be zero
 				                                [b]Note:[/b] The Strings banks must be loaded
+				[b]Note:[/b] Snapshots are refused with an error because nothing could stop them. Use an [FmodEventEmitter2D], an [FmodEventEmitter3D] or [method create_instance].
 			</description>
 		</method>
 		<method name="set_listener_location_2d">

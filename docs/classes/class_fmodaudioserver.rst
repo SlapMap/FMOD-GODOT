@@ -317,6 +317,8 @@ int **create_instance**\ (\ guid\: Vector4i\ ) |const| :ref:`🔗<class_FmodAudi
 
 Creates a handle to an FMOD Event Instance.
 
+Also works for snapshots. Control the instance with :ref:`StudioEventInstance<class_StudioEventInstance>`.
+
 .. rst-class:: classref-item-separator
 
 ----
@@ -328,6 +330,8 @@ Creates a handle to an FMOD Event Instance.
 int **create_instance_by_path**\ (\ path\: String\ ) |const| :ref:`🔗<class_FmodAudioServer_method_create_instance_by_path>`
 
 Creates a handle to an FMOD Event Instance.
+
+Also works for snapshots. Control the instance with :ref:`StudioEventInstance<class_StudioEventInstance>`.
 
 .. rst-class:: classref-item-separator
 
@@ -519,7 +523,9 @@ Pauses or unpauses all events.
 
 |void| **play_one_shot**\ (\ guid\: Vector4i, position\: ``Vector3`` = Vector3(0, 0, 0)\ ) :ref:`🔗<class_FmodAudioServer_method_play_one_shot>`
 
-Plays sound at ``position``
+Plays sound at ``position``\ 
+
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
 
 .. rst-class:: classref-item-separator
 
@@ -533,6 +539,8 @@ Plays sound at ``position``
 
 Plays sound attached to ``node``.
 
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
+
 .. rst-class:: classref-item-separator
 
 ----
@@ -544,6 +552,8 @@ Plays sound attached to ``node``.
 |void| **play_one_shot_attached_2d_by_path**\ (\ path\: String, node\: ``Node2D``, non_rigid_body_velocity\: bool = false\ ) :ref:`🔗<class_FmodAudioServer_method_play_one_shot_attached_2d_by_path>`
 
 Plays sound attached to ``node``.
+
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
 
 .. rst-class:: classref-item-separator
 
@@ -557,6 +567,8 @@ Plays sound attached to ``node``.
 
 Plays sound attached to ``node``.
 
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
+
 .. rst-class:: classref-item-separator
 
 ----
@@ -568,6 +580,8 @@ Plays sound attached to ``node``.
 |void| **play_one_shot_attached_3d_by_path**\ (\ path\: String, node\: ``Node3D``, non_rigid_body_velocity\: bool = false\ ) :ref:`🔗<class_FmodAudioServer_method_play_one_shot_attached_3d_by_path>`
 
 Plays sound attached to ``node``.
+
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
 
 .. rst-class:: classref-item-separator
 
@@ -581,6 +595,8 @@ Plays sound attached to ``node``.
 
 Plays sound attached to ``rigidbody``.
 
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
+
 .. rst-class:: classref-item-separator
 
 ----
@@ -592,6 +608,8 @@ Plays sound attached to ``rigidbody``.
 |void| **play_one_shot_attached_rigidbody_2d_by_path**\ (\ path\: String, rigidbody\: ``RigidBody2D``\ ) :ref:`🔗<class_FmodAudioServer_method_play_one_shot_attached_rigidbody_2d_by_path>`
 
 Plays sound attached to ``rigidbody``.
+
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
 
 .. rst-class:: classref-item-separator
 
@@ -605,6 +623,8 @@ Plays sound attached to ``rigidbody``.
 
 Plays sound attached to ``rigidbody``.
 
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
+
 .. rst-class:: classref-item-separator
 
 ----
@@ -616,6 +636,8 @@ Plays sound attached to ``rigidbody``.
 |void| **play_one_shot_attached_rigidbody_3d_by_path**\ (\ path\: String, rigidbody\: ``RigidBody3D``\ ) :ref:`🔗<class_FmodAudioServer_method_play_one_shot_attached_rigidbody_3d_by_path>`
 
 Plays sound attached to ``rigidbody``.
+
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
 
 .. rst-class:: classref-item-separator
 
@@ -632,6 +654,8 @@ Plays one shot event at ``position`` in world space (from ``guid``). In 2D Z is 
                                 **Note:** In 2D if you want the sound to align with the XY plane Z should be zero
 
                                 **Note:** The Strings banks must be loaded
+
+\ **Note:** Snapshots are refused with an error because nothing could stop them. Use an :ref:`FmodEventEmitter2D<class_FmodEventEmitter2D>`, an :ref:`FmodEventEmitter3D<class_FmodEventEmitter3D>` or :ref:`create_instance()<class_FmodAudioServer_method_create_instance>`.
 
 .. rst-class:: classref-item-separator
 

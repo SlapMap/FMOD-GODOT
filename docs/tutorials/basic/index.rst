@@ -12,3 +12,4 @@ Basic
    handling_translations
    multiplatform_builds
    using_studio_plugins
+   using_snapshots

@@ -6,6 +6,7 @@
 	<description>
 		FmodEventEmitter2D can be triggered with signals. Sounds will be played at the
 		emitters transform or it's parents.
+		[b]Snapshots:[/b] [member event] can also be a snapshot. A snapshot stays applied until [method stop] is called, [member event] changes or the emitter leaves the tree. An emitter only ever applies one instance of a snapshot, so [member one_shot] has no effect on it.
 	</description>
 	<tutorials>
 	</tutorials>
@@ -50,12 +51,14 @@
 			<return type="void" />
 			<description>
 				Starts playing the Fmod Event from the beginning. Or plays a new one shot event.
+				If [member event] is a snapshot, applies it. Does nothing if the snapshot is already applied.
 			</description>
 		</method>
 		<method name="stop">
 			<return type="void" />
 			<description>
 				Stops the last played event.
+				If [member event] is a snapshot, removes it. It fades out first if [member allow_fadeout] is [code]true[/code].
 			</description>
 		</method>
 	</methods>
@@ -73,13 +76,13 @@
 			If [member override_attenuation] is [code]true[/code] sets the event's minimum attenuation distance
 		</member>
 		<member name="event" type="Vector4i" setter="set_event" getter="get_event" default="Vector4i(0, 0, 0, 0)">
-			The GUID of the Fmod event to play
+			The GUID of the Fmod event to play or snapshot to apply
 		</member>
 		<member name="non_rigid_body_velocity" type="bool" setter="set_non_rigid_body_velocity" getter="is_non_rigid_body_velocity" default="false">
 			If not [member attached_to_rigidbody] event instance tracks the velocity of the object
 		</member>
 		<member name="one_shot" type="bool" setter="set_one_shot" getter="is_one_shot" default="true">
-			If [code]true[/code] events will be played as one shots.
+			If [code]true[/code] events will be played as one shots. Has no effect on snapshots.
 		</member>
 		<member name="override_attenuation" type="bool" setter="set_override_attenuation" getter="is_override_attenuation" default="false">
 			If [code]true[/code] the sound will attenuate with the values of [member attenuation_min] and [member attenuation_max]

@@ -165,33 +165,40 @@ void FmodObjectDetails::display_fmod_object(const String &p_path)
     Ref<Texture2D> vca_icon = get_theme_icon("FmodVCA", "EditorIcons");
     // editor_theme->set_icon("FmodBankLoaderIcon", "EditorIcons",
     // editor_theme->set_icon("Fmod", "EditorIcons",
-    if (p_path.begins_with("event"))
+    if (p_path.begins_with("event") || p_path.begins_with("snapshot"))
     {
-        header->set_text("Event");
-        header->set_button_icon(event_icon);
+        const bool snapshot = p_path.begins_with("snapshot");
+        header->set_text(snapshot ? "Snapshot" : "Event");
+        header->set_button_icon(snapshot ? snapshot_icon : event_icon);
         Studio::StudioEventDescription::Cache event = cache->get_event(p_path);
-        push_label_str_meta(text, "Full Path: ", event.full_path, "Click to copy event path.");
-        push_label_var_meta(text, "Guid: ", fmod_guid_to_string(event.guid), event.guid, "Click to copy event GUID.");
-        if (event.is3d)
+        push_label_str_meta(text, "Full Path: ", event.full_path,
+                            snapshot ? "Click to copy snapshot path." : "Click to copy event path.");
+        push_label_var_meta(text, "Guid: ", fmod_guid_to_string(event.guid), event.guid,
+                            snapshot ? "Click to copy snapshot GUID." : "Click to copy event GUID.");
+        // Snapshots make no sound of their own, so distance, duration and streaming do not apply to them.
+        if (!snapshot)
         {
-            push_label(text, "3D: ", Variant(event.is3d));
-            text->add_text("  ");
-            push_labeln(text, "Doppler Enabled: ", Variant(event.doppler_enabled));
+            if (event.is3d)
+            {
+                push_label(text, "3D: ", Variant(event.is3d));
+                text->add_text("  ");
+                push_labeln(text, "Doppler Enabled: ", Variant(event.doppler_enabled));
 
-            push_label(text, "Min Distance: ", rtos(event.min));
+                push_label(text, "Min Distance: ", rtos(event.min));
+                text->add_text("  ");
+                push_labeln(text, "Max Distance: ", rtos(event.max));
+            }
+            // int hours = event.lengthMS / (60 * 1000 * 60);
+            int minutes = event.lengthMS / (60 * 1000) % 60;
+            int seconds = (event.lengthMS / 1000) % 60;
+            int milliseconds = event.lengthMS % 1000;
+
+            push_label(text, "Duration:", vformat("%02d:%02d:%03d", minutes, seconds, milliseconds));
             text->add_text("  ");
-            push_labeln(text, "Max Distance: ", rtos(event.max));
+            push_label(text, "One Shot:", Variant(event.is3d));
+            text->add_text("  ");
+            push_label(text, "Stream:", Variant(event.stream));
         }
-        // int hours = event.lengthMS / (60 * 1000 * 60);
-        int minutes = event.lengthMS / (60 * 1000) % 60;
-        int seconds = (event.lengthMS / 1000) % 60;
-        int milliseconds = event.lengthMS % 1000;
-
-        push_label(text, "Duration:", vformat("%02d:%02d:%03d", minutes, seconds, milliseconds));
-        text->add_text("  ");
-        push_label(text, "One Shot:", Variant(event.is3d));
-        text->add_text("  ");
-        push_label(text, "Stream:", Variant(event.stream));
         if (!hide_event_parameters)
         {
             text->push_indent(1);
@@ -230,6 +237,10 @@ void FmodObjectDetails::display_fmod_object(const String &p_path)
             if (event.begins_with("event:/"))
             {
                 push_labeln(text, "", event, event_icon);
+            }
+            else if (event.begins_with("snapshot:/"))
+            {
+                push_labeln(text, "", event, snapshot_icon);
             }
             else
             {

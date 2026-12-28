@@ -16,6 +16,7 @@ class FmodObjectTree : public Tree
         FMOD_DISPLAY_EVENTS = 2,
         FMOD_DISPLAY_VCAS = 4,
         FMOD_DISPLAY_GLOBAL_PARAMETERS = 8,
+        FMOD_DISPLAY_SNAPSHOTS = 16,
         FMOD_DISPLAY_ALL = 0xffffffff
     };
 

@@ -131,6 +131,7 @@ class FmodAudioServer : public Object
     template <typename T>
         requires((std::is_base_of_v<godot::RigidBody2D, T> || std::is_base_of_v<godot::RigidBody3D, T>))
     void _play_one_shot_attached(const Vector4i &p_guid, T *p_rigidbody);
+    bool _can_play_one_shot(const Vector4i &p_guid) const;
 
   public:
     void play_one_shot(const Vector4i &p_guid, const Vector3 &p_position = Vector3());
@@ -252,6 +253,10 @@ template <typename T>
              !(std::is_base_of_v<godot::RigidBody2D, T> || std::is_base_of_v<godot::RigidBody3D, T>))
 inline void FmodAudioServer::_play_one_shot_attached(const Vector4i &p_guid, T *p_node, bool p_non_rigid_body_velocity)
 {
+    if (!_can_play_one_shot(p_guid))
+    {
+        return;
+    }
     FMOD_STUDIO_EVENTINSTANCE *event = create_instance(p_guid);
     attach_instance(p_node, event, p_non_rigid_body_velocity);
     FMOD_Studio_EventInstance_Start(event);
@@ -262,6 +267,10 @@ template <typename T>
     requires((std::is_base_of_v<godot::RigidBody2D, T> || std::is_base_of_v<godot::RigidBody3D, T>))
 inline void FmodAudioServer::_play_one_shot_attached(const Vector4i &p_guid, T *p_rigidbody)
 {
+    if (!_can_play_one_shot(p_guid))
+    {
+        return;
+    }
     FMOD_STUDIO_EVENTINSTANCE *event = create_instance(p_guid);
     attach_instance(p_rigidbody, event);
     FMOD_Studio_EventInstance_Start(event);

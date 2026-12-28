@@ -20,6 +20,15 @@ bool FmodSelectorInspector::_parse_property(Object *p_object, Variant::Type p_ty
         {
             flags = FmodObjectTree::FMOD_DISPLAY_EVENTS;
         }
+        else if (substr.nocasecmp_to("snapshot") == 0)
+        {
+            flags = FmodObjectTree::FMOD_DISPLAY_SNAPSHOTS;
+        }
+        else if (substr.nocasecmp_to("eventorsnapshot") == 0)
+        {
+            flags = static_cast<FmodObjectTree::DisplayFlags>(FmodObjectTree::FMOD_DISPLAY_EVENTS |
+                                                              FmodObjectTree::FMOD_DISPLAY_SNAPSHOTS);
+        }
         else if (substr.nocasecmp_to("vca") == 0)
         {
             flags = FmodObjectTree::FMOD_DISPLAY_VCAS;

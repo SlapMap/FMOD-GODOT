@@ -23,6 +23,8 @@ FmodEventEmitter2D can be triggered with signals. Sounds will be played at the
 
 emitters transform or it's parents.
 
+\ **Snapshots:** :ref:`event<class_FmodEventEmitter2D_property_event>` can also be a snapshot. A snapshot stays applied until :ref:`stop()<class_FmodEventEmitter2D_method_stop>` is called, :ref:`event<class_FmodEventEmitter2D_property_event>` changes or the emitter leaves the tree. An emitter only ever applies one instance of a snapshot, so :ref:`one_shot<class_FmodEventEmitter2D_property_one_shot>` has no effect on it.
+
 .. rst-class:: classref-reftable-group
 
 Properties
@@ -169,7 +171,7 @@ Vector4i **event** = ``Vector4i(0, 0, 0, 0)`` :ref:`🔗<class_FmodEventEmitter2
 - |void| **set_event**\ (\ value\: Vector4i\ )
 - Vector4i **get_event**\ (\ )
 
-The GUID of the Fmod event to play
+The GUID of the Fmod event to play or snapshot to apply
 
 .. rst-class:: classref-item-separator
 
@@ -203,7 +205,7 @@ bool **one_shot** = ``true`` :ref:`🔗<class_FmodEventEmitter2D_property_one_sh
 - |void| **set_one_shot**\ (\ value\: bool\ )
 - bool **is_one_shot**\ (\ )
 
-If ``true`` events will be played as one shots.
+If ``true`` events will be played as one shots. Has no effect on snapshots.
 
 .. rst-class:: classref-item-separator
 
@@ -367,6 +369,8 @@ Sets value of parameter with ``id``.
 
 Starts playing the Fmod Event from the beginning. Or plays a new one shot event.
 
+If :ref:`event<class_FmodEventEmitter2D_property_event>` is a snapshot, applies it. Does nothing if the snapshot is already applied.
+
 .. rst-class:: classref-item-separator
 
 ----
@@ -378,6 +382,8 @@ Starts playing the Fmod Event from the beginning. Or plays a new one shot event.
 |void| **stop**\ (\ ) :ref:`🔗<class_FmodEventEmitter2D_method_stop>`
 
 Stops the last played event.
+
+If :ref:`event<class_FmodEventEmitter2D_property_event>` is a snapshot, removes it. It fades out first if :ref:`allow_fadeout<class_FmodEventEmitter2D_property_allow_fadeout>` is ``true``.
 
 .. |virtual| replace:: :abbr:`virtual (This method should typically be overridden by the user to have any effect.)`
 .. |required| replace:: :abbr:`required (This method is required to be overridden when extending its base class.)`
